@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I love you, and happy monthsary</title>
+<meta name="claude:search" content="An animated love letter. A red thread draws itself into a heart on cream paper, then the letter types itself out. Tap to show the whole letter, or replay it.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+:root{--thread:#a3112f;--glow:rgba(190,30,60,.35);--paper:#fcebd8;--ink:#2a1d1b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{height:100vh;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;background:radial-gradient(circle at 50% 45%,#2a0a12,#140508 75%)}
+#paper{width:100%;max-width:560px;height:min(620px,calc(100% - 60px));overflow-y:auto;background:var(--paper);color:var(--ink);padding:34px 36px 44px;border-radius:3px;box-shadow:0 20px 60px rgba(0,0,0,.55);scrollbar-width:thin;scrollbar-color:#d4636f transparent;cursor:pointer}
+h1{font:400 clamp(40px,11vw,54px)/1.2 'Pinyon Script',cursive;color:var(--thread)}
+svg{display:block;width:100%;max-width:450px;height:auto;overflow:visible;margin:4px 0 20px}
+#thread,#thread2,#heart{fill:none;stroke:var(--thread);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px var(--glow));stroke-dasharray:1 2;stroke-dashoffset:1.01}
+#heart{stroke-width:2.2;fill-opacity:0;fill:var(--thread);transition:fill-opacity 1.6s ease}
+#letter{font:500 clamp(19px,5.2vw,23px)/1.6 'Cormorant Garamond',Georgia,serif}
+#letter p{margin-bottom:16px}
+#letter .sign{text-align:right;font:400 1.6em/1.3 'Pinyon Script',cursive;color:var(--thread)}
+button{font:500 17px 'Cormorant Garamond',Georgia,serif;color:#ffc7bd;background:none;border:1px solid #ffc7bd66;border-radius:99px;padding:7px 22px;cursor:pointer}
+</style>
+</head>
+<body>
+<main id="paper">
+  <h1>hi babycakes</h1>
+  <svg viewBox="0 0 450 42" aria-hidden="true">
+    <path id="thread" pathLength="1" d="M2 27C35 17 80 24 130 29S200 34 224 35"/>
+    <path id="heart" pathLength="1" d="M224 35C216 28 206 21 206 13C206 4 219 2 224 12C229 2 242 4 242 13C242 21 232 28 224 35Z"/>
+    <path id="thread2" pathLength="1" d="M224 35C250 36 290 31 340 25S420 19 448 27"/>
+  </svg>
+  <div id="letter" aria-live="off"></div>
+</main>
+<button id="replay">Replay</button>
+<script>
+// Edit the letter here
+const LETTER = [
+  "Happy 1 month of love, baby!! Ang daming nangyari the past month, away, tampuhan, sayahan, and I’m thankful for all of them because I get to experience them with you.",
+  "The way I see it, it helps us know each other a little bit deeper and learn how we both want to be loved. I’ll never get tired of your rants, your yaps, and your bullying HAHAH. Wag mong iisipin na burden yon, baby. I’m here for all of it! hehe. I will try not to give you headaches anymore, baby :p",
+  "I love you, and happy monthsary ❤️"
+];
+const SIGN = "Yours, always";
+
+const $ = id => document.getElementById(id);
+const paper = $('paper'), box = $('letter'), heart = $('heart');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let run = 0, skip = false;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+function draw(el, ms){
+  if (still || skip) { el.style.strokeDashoffset = 0; return; }
+  el.animate([{strokeDashoffset:1.01},{strokeDashoffset:0}], {duration:ms, easing:'ease-in-out', fill:'forwards'});
+  return wait(ms);
+}
+
+async function play(){
+  const me = ++run;
+  skip = false;
+  box.textContent = '';
+  paper.scrollTop = 0;
+  for (const el of [$('thread'), heart, $('thread2')]) {
+    el.getAnimations().forEach(a => a.cancel());
+    el.style.strokeDashoffset = '';
+  }
+  heart.style.fillOpacity = '';
+  for (const [el, ms] of [[$('thread'),900],[heart,900],[$('thread2'),900]]) {
+    await draw(el, ms);
+    if (me !== run) return;
+  }
+  for (const [i, text] of [...LETTER, SIGN].entries()) {
+    const p = document.createElement('p');
+    if (i === LETTER.length) p.className = 'sign';
+    box.append(p);
+    for (let c = 0; c < text.length; c++) {
+      if (still || skip) { p.textContent = text; break; }
+      p.textContent += text[c];
+      if (paper.scrollHeight - paper.scrollTop - paper.clientHeight < 90) paper.scrollTop = paper.scrollHeight;
+      await wait(/[.,]/.test(text[c]) ? 320 : 48);
+      if (me !== run) return;
+    }
+    if (!still && !skip) await wait(450);
+    if (me !== run) return;
+  }
+  heart.style.fillOpacity = 1;
+}
+
+paper.addEventListener('click', () => {
+  skip = true;
+  for (const el of [$('thread'), heart, $('thread2')]) el.getAnimations().forEach(a => a.finish());
+});
+$('replay').addEventListener('click', play);
+play();
+</script>
+</body>
+</html>
